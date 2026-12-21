@@ -2,6 +2,7 @@ import { bearer, clearSessionCookie, createSession, verifyAccessToken, verifySes
 import { chat, guardStub, limitsFromEnv } from "./chat";
 import { apiError, clientIp, HttpError, isSameOrigin, json, readJson, withSecurityHeaders } from "./http";
 import { handleMcp } from "./mcp";
+import { agentCard, handleA2a } from "./a2a";
 import { OVERVIEW } from "./profile";
 
 export { Guard } from "./guard";
@@ -85,6 +86,22 @@ async function route(req: Request, env: Env): Promise<Response> {
     const p = await authenticate(req, env);
     const usage = await guardStub(env).usage(p.id, limitsFromEnv(env));
     return json({ token_id: p.id, token_expires_at: new Date(p.exp).toISOString(), ...usage });
+  }
+
+  if (path === "/.well-known/agent-card.json" || path === "/.well-known/agent.json") {
+    if (m !== "GET") return apiError(405, "method_not_allowed", "Use GET", { allow: "GET" });
+    return json(agentCard(url.origin), 200, { "cache-control": "public, max-age=300" });
+  }
+
+  if (path === "/a2a") {
+    if (m !== "POST") return apiError(405, "method_not_allowed", "Use POST (A2A JSON-RPC)", { allow: "POST" });
+    if (req.headers.get("origin") && !isSameOrigin(req)) return apiError(403, "forbidden", "Origin not allowed");
+    const token = bearer(req);
+    const p = token ? await verifyAccessToken(env, token) : null;
+    if (!p) {
+      return apiError(401, "unauthorized", "Use 'Authorization: Bearer <token>'", { "www-authenticate": 'Bearer realm="a2a"' });
+    }
+    return handleA2a(env, p, await readJson(req));
   }
 
   if (path === "/mcp") {

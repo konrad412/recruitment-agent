@@ -38,8 +38,20 @@ function show(view) {
   loginView.hidden = view !== "login";
   chatView.hidden = view !== "chat";
   $("logout").hidden = view !== "chat";
-  if (view === "chat") input.focus();
-  else $("token").focus();
+  if (view === "chat") {
+    input.focus();
+    refreshUsage();
+  } else $("token").focus();
+}
+
+async function refreshUsage() {
+  try {
+    const { res, data } = await api("/api/usage");
+    if (!res.ok) return;
+    const left = Math.max(0, data.requests_per_day_limit - data.requests_today);
+    const until = new Date(data.token_expires_at).toLocaleDateString("pl-PL");
+    $("usage").textContent = `Dziś pozostało ${left}/${data.requests_per_day_limit} pytań · dostęp do ${until}`;
+  } catch { /* pasek informacyjny jest opcjonalny */ }
 }
 
 function addMessage(role, text) {
@@ -111,7 +123,9 @@ $("chat-form").addEventListener("submit", async (e) => {
   addMessage("user", text);
   input.value = "";
   $("counter").textContent = "0 / 1000";
-  const pending = addMessage("agent pending", "Agent pisze…");
+  const pending = addMessage("agent pending", "");
+  pending.setAttribute("aria-label", "Agent pisze");
+  for (let i = 0; i < 3; i++) pending.appendChild(document.createElement("span")).className = "dot";
 
   try {
     let { res, data } = await api("/api/chat", { message: text, conversation_id: conversationId });
@@ -133,6 +147,7 @@ $("chat-form").addEventListener("submit", async (e) => {
     pending.remove();
     addMessage("system", "Brak połączenia z serwerem.");
   } finally {
+    refreshUsage();
     busy = false;
     sendBtn.disabled = false;
     input.focus();

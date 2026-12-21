@@ -47,6 +47,8 @@ ok("tytuł strony bez 'Banana'", !/banana/i.test(html) && /<title>Agent rekrutac
 const mcpList = await (await post("/mcp", { jsonrpc: "2.0", id: 1, method: "tools/list" })).json();
 ok("MCP tools/list", mcpList.result?.tools?.some((t) => t.name === "ask_candidate_agent"));
 ok("MCP bez tokenu -> 401", (await post("/mcp", { jsonrpc: "2.0", id: 1, method: "tools/list" }, null)).status === 401);
+ok("A2A karta agenta publiczna", (await (await fetch(BASE + "/.well-known/agent-card.json")).json()).skills?.length > 0);
+ok("A2A bez tokenu -> 401", (await post("/a2a", { jsonrpc: "2.0", id: 1, method: "message/send" }, null)).status === 401);
 
 // --- jakość i rzetelność ---
 const cases = [

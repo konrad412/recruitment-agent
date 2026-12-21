@@ -39,11 +39,15 @@
 
     <!-- Czat -->
     <section id="chat-view" class="chat" hidden>
+      <div class="statusbar">
+        <span class="pill">Tylko fakty z CV</span>
+        <span class="pill">Mówi, gdy nie wie</span>
+        <span class="pill">PL / EN</span>
+        <span class="spacer"></span>
+        <span id="usage" class="muted"></span>
+      </div>
       <div id="messages" class="messages" aria-live="polite">
-        <div class="msg agent intro">
-          Cześć! Jestem agentem AI, który reprezentuje Konrada w rekrutacji. Odpowiadam wyłącznie na podstawie jego CV,
-          a jeśli czegoś nie wiem, mówię to wprost. Możesz pisać po polsku lub po angielsku.
-        </div>
+        <div class="msg agent intro">Cześć! Jestem agentem AI, który reprezentuje Konrada Milewskiego w rekrutacji. Odpowiadam wyłącznie na podstawie jego CV i informacji od niego, a jeśli czegoś nie wiem, mówię to wprost. Możesz pisać po polsku lub po angielsku.</div>
       </div>
       <div class="suggestions" id="suggestions">
         <button type="button">Jakie Konrad ma doświadczenie komercyjne?</button>

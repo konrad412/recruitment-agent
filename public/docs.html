@@ -16,7 +16,7 @@
       <div class="avatar" aria-hidden="true">KM</div>
       <div>
         <h1>Dostęp programowy</h1>
-        <p class="sub">REST API · MCP (Streamable HTTP) · OpenAPI</p>
+        <p class="sub">REST API · MCP (Streamable HTTP) · A2A · OpenAPI</p>
       </div>
     </div>
     <nav class="actions"><a href="/">← Czat</a></nav>
@@ -72,6 +72,17 @@
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"ask_candidate_agent","arguments":{"question":"What are Konrad'"'"'s main skills?"}}}'</code></pre>
+    </section>
+
+    <section>
+      <h2>A2A (Agent2Agent)</h2>
+      <p>Karta agenta: <code><span class="origin"></span>/.well-known/agent-card.json</code> (publiczna).
+        Endpoint JSON-RPC: <code>POST <span class="origin"></span>/a2a</code>, metoda <code>message/send</code>,
+        autoryzacja Bearer. <code>contextId</code> z odpowiedzi kontynuuje rozmowę.</p>
+<pre><code>curl -s <span class="origin"></span>/a2a \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"message/send","params":{"message":{"role":"user","messageId":"m1","parts":[{"kind":"text","text":"Jakie są mocne strony Konrada?"}]}}}'</code></pre>
     </section>
 
     <section>
