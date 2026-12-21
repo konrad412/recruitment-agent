@@ -68,14 +68,16 @@ export class Guard extends DurableObject<Env> {
     };
   }
 
-  /** Limit prób logowania z jednego IP (ochrona przed zgadywaniem tokenów). */
-  async loginAttempt(ip: string, limitPer15Min: number): Promise<boolean> {
+  /** Limit NIEUDANYCH prób logowania z jednego IP (ochrona przed zgadywaniem tokenów). */
+  async loginAllowed(ip: string, limitPer15Min: number): Promise<boolean> {
+    const now = Date.now();
+    return this.read(`login:${ip}:${Math.floor(now / (15 * MIN))}`, now) < limitPer15Min;
+  }
+
+  async loginFailed(ip: string): Promise<void> {
     const now = Date.now();
     const win = Math.floor(now / (15 * MIN));
-    const k = `login:${ip}:${win}`;
-    if (this.read(k, now) >= limitPer15Min) return false;
-    this.add(k, 1, (win + 1) * 15 * MIN, now);
-    return true;
+    this.add(`login:${ip}:${win}`, 1, (win + 1) * 15 * MIN, now);
   }
 
   async begin(tokenId: string, conversationId: string, isNew: boolean, limits: Limits): Promise<BeginResult> {

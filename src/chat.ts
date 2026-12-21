@@ -14,7 +14,7 @@ export type ChatOutcome =
 export function limitsFromEnv(env: Env): Limits {
   const n = (v: string, d: number) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : d);
   return {
-    reqPerMin: n(env.LIMIT_REQ_PER_MIN, 10),
+    reqPerMin: n(env.LIMIT_REQ_PER_MIN, 20),
     reqPerDay: n(env.LIMIT_REQ_PER_DAY, 200),
     tokensPerDayPerToken: n(env.LIMIT_TOKENS_PER_DAY_PER_TOKEN, 400_000),
     tokensPerDayGlobal: n(env.LIMIT_TOKENS_PER_DAY_GLOBAL, 1_500_000),

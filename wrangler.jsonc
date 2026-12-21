@@ -29,7 +29,7 @@
     "WORKERS_AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
     "GEMINI_THINKING_LEVEL": "low",
     "AGENT_ENABLED": "true",
-    "LIMIT_REQ_PER_MIN": "10",
+    "LIMIT_REQ_PER_MIN": "20",
     "LIMIT_REQ_PER_DAY": "200",
     "LIMIT_TOKENS_PER_DAY_PER_TOKEN": "400000",
     "LIMIT_TOKENS_PER_DAY_GLOBAL": "1500000",

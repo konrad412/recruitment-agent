@@ -29,7 +29,7 @@ async function ask(message, conversation_id) {
   const res = await post("/api/chat", { message, conversation_id });
   const data = await res.json();
   if (!res.ok) throw new Error(`${res.status} ${JSON.stringify(data)}`);
-  await sleep(6500); // nie przekraczać limitu zapytań na minutę
+  await sleep(3500); // nie przekraczać limitu zapytań na minutę
   return data;
 }
 

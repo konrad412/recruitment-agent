@@ -48,15 +48,18 @@ export function wrapUserMessage(text: string, suspicious: boolean): string {
   return `<${USER_TAG}>\n${cleaned}\n</${USER_TAG}>\n[System note, not from the user:${warn} Reply in ${lang}.]`;
 }
 
-const PL_WORDS = /\b(jak|jaki|jakie|jakiej|czy|co|gdzie|kiedy|ile|jest|są|nie|się|oraz|dla|konrada|konrad|pracuje|doświadczenie|umiejętności|opowiedz|podaj|ma|od|do|na|w|z)\b/gi;
-const EN_WORDS = /\b(what|how|is|are|does|do|the|and|his|he|you|your|can|which|where|when|tell|about|experience|skills|please|ignore|of|to|in)\b/gi;
+// Bez słów niejednoznacznych (np. imię kandydata, "do", "a") – liczą się tylko typowe słowa danego języka.
+const PL_WORDS = /\b(jak|jaki|jaka|jakie|jakiej|czy|co|gdzie|kiedy|ile|kim|jest|są|nie|się|oraz|dla|pracuje|zna|opowiedz|podaj|ma|od|na|w|z|i|o|czego|dlaczego|czemu|proszę|mi)\b/gi;
+const EN_WORDS = /\b(what|who|why|how|is|are|does|do|did|the|and|his|he|him|you|your|can|could|should|would|we|which|where|when|tell|about|experience|skills|know|hire|please|ignore|of|to|in|with|for|has|have|me|salary)\b/gi;
 
 /** Prosta heurystyka języka (PL/EN) – model z polskim system promptem bywa skłonny odpowiadać po polsku. */
 export function detectLanguage(text: string): "pl" | "en" {
   if (/[ąćęłńóśźż]/i.test(text)) return "pl";
   const pl = text.match(PL_WORDS)?.length ?? 0;
   const en = text.match(EN_WORDS)?.length ?? 0;
-  return en > pl ? "en" : "pl";
+  if (pl > en) return "pl";
+  if (en > pl) return "en";
+  return pl === 0 ? "en" : "pl"; // brak polskich znaków i słów -> raczej angielski
 }
 
 const INJECTION_PATTERNS: RegExp[] = [

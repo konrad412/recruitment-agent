@@ -36,11 +36,16 @@ async function route(req: Request, env: Env): Promise<Response> {
   if (path === "/auth/login") {
     if (m !== "POST") return apiError(405, "method_not_allowed", "Use POST", { allow: "POST" });
     if (!isSameOrigin(req)) return apiError(403, "forbidden", "Cross-origin request rejected");
-    const allowed = await guardStub(env).loginAttempt(clientIp(req), Number(env.LIMIT_LOGIN_PER_15MIN_PER_IP) || 10);
-    if (!allowed) return apiError(429, "too_many_attempts", "Too many login attempts. Try again in 15 minutes.", { "retry-after": "900" });
+    const guard = guardStub(env);
+    const ip = clientIp(req);
+    const allowed = await guard.loginAllowed(ip, Number(env.LIMIT_LOGIN_PER_15MIN_PER_IP) || 10);
+    if (!allowed) return apiError(429, "too_many_attempts", "Too many failed login attempts. Try again in 15 minutes.", { "retry-after": "900" });
     const body = (await readJson(req)) as { token?: unknown };
     const p = typeof body?.token === "string" ? await verifyAccessToken(env, body.token.trim()) : null;
-    if (!p) return apiError(401, "invalid_token", "Invalid or expired access code");
+    if (!p) {
+      await guard.loginFailed(ip);
+      return apiError(401, "invalid_token", "Invalid or expired access code");
+    }
     const s = await createSession(env, p);
     return json({ ok: true, expires_at: new Date(s.exp).toISOString() }, 200, { "set-cookie": s.cookie });
   }
