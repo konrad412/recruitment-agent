@@ -101,8 +101,14 @@ button.ghost { background: transparent; color: var(--muted); border: 1px solid v
 .fineprint { color: var(--muted); font-size: .78rem; text-align: center; margin: 0; }
 
 @media (max-width: 600px) {
-  .top { padding: 12px; }
-  h1 { font-size: .95rem; }
+  .top { padding: 10px 12px; gap: 10px; }
+  .brand { gap: 10px; min-width: 0; }
+  .avatar { width: 34px; height: 34px; font-size: .8rem; }
+  h1 { font-size: .9rem; line-height: 1.25; }
+  .actions { gap: 8px; flex-shrink: 0; }
+  .actions a { font-size: .8rem; white-space: nowrap; }
+  #logout { padding: 6px 10px; font-size: .8rem; }
+  .composer-bar button { padding: 8px 12px; font-size: .9rem; }
   .sub { display: none; }
   main { padding: 12px 10px; }
   .msg { max-width: 95%; }
