@@ -47,8 +47,27 @@ export async function readJson(req: Request): Promise<unknown> {
   }
   const len = Number(req.headers.get("content-length") ?? "0");
   if (len > MAX_BODY_BYTES) throw new HttpError(413, "payload_too_large", "Request body too large");
-  const text = await req.text();
-  if (text.length > MAX_BODY_BYTES) throw new HttpError(413, "payload_too_large", "Request body too large");
+  // Czytanie strumieniowe z limitem – działa też dla body bez Content-Length (chunked).
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  const reader = req.body?.getReader();
+  while (reader) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel();
+      throw new HttpError(413, "payload_too_large", "Request body too large");
+    }
+    chunks.push(value);
+  }
+  const buf = new Uint8Array(size);
+  let off = 0;
+  for (const c of chunks) {
+    buf.set(c, off);
+    off += c.byteLength;
+  }
+  const text = new TextDecoder().decode(buf);
   try {
     return JSON.parse(text);
   } catch {

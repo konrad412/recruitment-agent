@@ -121,11 +121,21 @@ async function route(req: Request, env: Env): Promise<Response> {
     return handleMcp(req, env, p, await readJson(req));
   }
 
-  return apiError(404, "not_found", "Not found");
+  if (path === "/api" || path.startsWith("/api/") || path.startsWith("/auth/") || path.startsWith("/mcp/")) {
+    return apiError(404, "not_found", "Not found");
+  }
+  // Pozostałe ścieżki: statyczny frontend (nagłówki bezpieczeństwa z public/_headers).
+  if (m !== "GET" && m !== "HEAD") return apiError(405, "method_not_allowed", "Use GET", { allow: "GET, HEAD" });
+  return env.ASSETS.fetch(req);
 }
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
+    const url = new URL(req.url);
+    if (url.protocol === "http:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
+      url.protocol = "https:";
+      return Response.redirect(url.toString(), 301);
+    }
     let res: Response;
     try {
       res = await route(req, env);
