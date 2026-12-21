@@ -1,0 +1,8 @@
+.docs { display: block; line-height: 1.6; }
+.docs section { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 24px; margin-bottom: 16px; }
+.docs h2 { margin-top: 0; font-size: 1.1rem; }
+.docs code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .88em; background: var(--agent); padding: 1px 5px; border-radius: 5px; }
+.docs pre { background: var(--agent); border-radius: 10px; padding: 14px; overflow-x: auto; }
+.docs pre code { background: none; padding: 0; }
+.docs table { border-collapse: collapse; width: 100%; }
+.docs th, .docs td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }

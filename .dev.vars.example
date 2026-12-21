@@ -1,0 +1,12 @@
+# Skopiuj do .dev.vars (plik ignorowany przez git) do lokalnego uruchomienia `npm run dev`.
+# Na produkcji te same wartości ustawia się przez: npx wrangler secret put <NAZWA>
+
+# Osobny klucz Gemini tylko do tego projektu (projekt Google bez billingu / z quotą).
+GEMINI_API_KEY=
+
+# Losowy sekret do podpisywania ciasteczek sesji (np. wynik: node -e "console.log(crypto.randomBytes(32).toString('base64url'))")
+SESSION_SECRET=
+
+# Lista tokenów dostępowych jako JSON - przechowywane są tylko hashe SHA-256.
+# Generuj przez: npm run token -- --id nazwa --exp 2027-01-10
+ACCESS_TOKENS=[]

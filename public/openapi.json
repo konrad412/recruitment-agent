@@ -1,0 +1,81 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Agent rekrutacyjny Konrada Milewskiego",
+    "version": "1.0.0",
+    "description": "Recruitment agent representing candidate Konrad Milewski. Answers only from the candidate's CV data and says so when it doesn't know. Also available as an MCP server at /mcp."
+  },
+  "servers": [{ "url": "/" }],
+  "security": [{ "bearer": [] }],
+  "components": {
+    "securitySchemes": {
+      "bearer": { "type": "http", "scheme": "bearer", "description": "Individual access token (rk_...), expiring and revocable." }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": { "code": { "type": "string" }, "message": { "type": "string" } },
+            "required": ["code", "message"]
+          }
+        }
+      }
+    },
+    "responses": {
+      "Error": { "description": "Error", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+    }
+  },
+  "paths": {
+    "/api/chat": {
+      "post": {
+        "summary": "Ask the candidate agent a question",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": { "type": "string", "minLength": 1, "maxLength": 1000 },
+                  "conversation_id": { "type": "string", "pattern": "^c_[a-f0-9]{24}$", "description": "Continue a conversation (kept 24h)." }
+                },
+                "required": ["message"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "conversation_id": { "type": "string" }, "answer": { "type": "string" } },
+                  "required": ["conversation_id", "answer"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "502": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/profile": {
+      "get": { "summary": "Static structured candidate summary (no LLM call)", "responses": { "200": { "description": "Profile" }, "401": { "$ref": "#/components/responses/Error" } } }
+    },
+    "/api/usage": {
+      "get": { "summary": "Usage and limits for the caller's token", "responses": { "200": { "description": "Usage" }, "401": { "$ref": "#/components/responses/Error" } } }
+    },
+    "/api/health": {
+      "get": { "summary": "Health check", "security": [], "responses": { "200": { "description": "OK" } } }
+    }
+  }
+}

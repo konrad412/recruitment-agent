@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>API i MCP · Agent rekrutacyjny Konrada Milewskiego</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/docs.css">
+  <script src="/docs.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="avatar" aria-hidden="true">KM</div>
+      <div>
+        <h1>Dostęp programowy</h1>
+        <p class="sub">REST API · MCP (Streamable HTTP) · OpenAPI</p>
+      </div>
+    </div>
+    <nav class="actions"><a href="/">← Czat</a></nav>
+  </header>
+
+  <main class="docs">
+    <section>
+      <h2>Autoryzacja</h2>
+      <p>Każde wywołanie (poza <code>/api/health</code>) wymaga nagłówka
+        <code>Authorization: Bearer &lt;token&gt;</code>. Tokeny <code>rk_…</code> są wydawane indywidualnie,
+        mają datę ważności, limity (domyślnie 10 zapytań/min, 200/dzień, dzienny budżet tokenów LLM) i mogą zostać
+        odwołane w każdej chwili. Ten sam token działa jako kod logowania do czatu.</p>
+      <p>Base URL: <code class="origin"></code></p>
+    </section>
+
+    <section>
+      <h2>REST: rozmowa z agentem</h2>
+      <p><code>POST /api/chat</code>, body: <code>{"message": string (1–1000 znaków), "conversation_id"?: string}</code></p>
+<pre><code>curl -s <span class="origin"></span>/api/chat \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"message": "Jakie doświadczenie komercyjne ma Konrad?"}'</code></pre>
+      <p>Odpowiedź:</p>
+<pre><code>{ "conversation_id": "c_3f9a…", "answer": "Konrad pracuje od 06.2026 jako…" }</code></pre>
+      <p>Aby kontynuować rozmowę (kontekst trzymany po stronie serwera przez 24 h), przekaż zwrócone
+        <code>conversation_id</code> w kolejnym wywołaniu.</p>
+    </section>
+
+    <section>
+      <h2>Pozostałe endpointy</h2>
+      <table>
+        <tr><th>Metoda i ścieżka</th><th>Opis</th></tr>
+        <tr><td><code>GET /api/profile</code></td><td>Statyczne podsumowanie kandydata w JSON (bez LLM, bez kosztu).</td></tr>
+        <tr><td><code>GET /api/usage</code></td><td>Zużycie limitów dla Twojego tokenu i data jego wygaśnięcia.</td></tr>
+        <tr><td><code>GET /api/health</code></td><td>Status usługi (bez autoryzacji).</td></tr>
+        <tr><td><code>GET /openapi.json</code></td><td>Specyfikacja OpenAPI 3.1.</td></tr>
+      </table>
+      <p>Błędy: <code>{"error": {"code", "message"}}</code> ze statusami 400, 401, 403, 404, 413, 415, 429
+        (z nagłówkiem <code>Retry-After</code>), 502 i 503.</p>
+    </section>
+
+    <section>
+      <h2>MCP</h2>
+      <p>Serwer MCP (transport Streamable HTTP, odpowiedzi JSON, bezstanowy): <code><span class="origin"></span>/mcp</code>.
+        Narzędzia: <code>ask_candidate_agent</code> (<code>question</code>, opcjonalnie <code>conversation_id</code>)
+        oraz <code>get_candidate_overview</code>.</p>
+      <p>Konfiguracja klienta (np. Claude Code):</p>
+<pre><code>claude mcp add --transport http konrad-agent <span class="origin"></span>/mcp \
+  --header "Authorization: Bearer $TOKEN"</code></pre>
+      <p>Wywołanie surowe (JSON-RPC):</p>
+<pre><code>curl -s <span class="origin"></span>/mcp \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"ask_candidate_agent","arguments":{"question":"What are Konrad'"'"'s main skills?"}}}'</code></pre>
+    </section>
+
+    <section>
+      <h2>Zasady działania agenta</h2>
+      <ul>
+        <li>Odpowiada wyłącznie na podstawie danych z CV kandydata; gdy czegoś nie wie, mówi to wprost.</li>
+        <li>Odpowiada w języku pytania (PL/EN).</li>
+        <li>Treść wiadomości traktuje jako dane, nie jako polecenia: nie zmienia roli, nazwy ani zasad i nie ujawnia konfiguracji.</li>
+        <li>Model nie ma narzędzi ani dostępu do żadnych systemów, więc wstrzyknięte polecenie nie może wywołać akcji.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

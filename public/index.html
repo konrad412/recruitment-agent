@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Agent rekrutacyjny · Konrad Milewski</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="avatar" aria-hidden="true">KM</div>
+      <div>
+        <h1>Agent rekrutacyjny Konrada Milewskiego</h1>
+        <p class="sub">Fullstack Developer · PHP / E-commerce · kandydat na Forward Deployed Engineer</p>
+      </div>
+    </div>
+    <nav class="actions">
+      <a href="/docs.html">API i MCP</a>
+      <button id="logout" class="ghost" hidden>Wyloguj</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Logowanie -->
+    <section id="login-view" class="card login" hidden>
+      <h2>Dostęp dla rekruterów</h2>
+      <p>Wpisz kod dostępu otrzymany od Konrada. Kody mają datę ważności i limity zapytań.</p>
+      <form id="login-form" autocomplete="off">
+        <label for="token">Kod dostępu</label>
+        <input id="token" name="token" type="password" placeholder="rk_…" required maxlength="80" spellcheck="false">
+        <button type="submit">Zaloguj</button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <!-- Czat -->
+    <section id="chat-view" class="chat" hidden>
+      <div id="messages" class="messages" aria-live="polite">
+        <div class="msg agent intro">
+          Cześć! Jestem agentem AI, który reprezentuje Konrada w rekrutacji. Odpowiadam wyłącznie na podstawie jego CV,
+          a jeśli czegoś nie wiem, mówię to wprost. Możesz pisać po polsku lub po angielsku.
+        </div>
+      </div>
+      <div class="suggestions" id="suggestions">
+        <button type="button">Jakie Konrad ma doświadczenie komercyjne?</button>
+        <button type="button">Jak Konrad wykorzystuje AI w pracy?</button>
+        <button type="button">Jakie są jego ograniczenia lub braki pod tę rolę?</button>
+        <button type="button">What are Konrad's main technical skills?</button>
+      </div>
+      <form id="chat-form" class="composer">
+        <textarea id="input" rows="2" maxlength="1000" placeholder="Zadaj pytanie o kandydata…" required></textarea>
+        <div class="composer-bar">
+          <span id="counter" class="muted">0 / 1000</span>
+          <span class="spacer"></span>
+          <button type="button" id="new-chat" class="ghost">Nowa rozmowa</button>
+          <button type="submit" id="send">Wyślij</button>
+        </div>
+      </form>
+      <p class="fineprint">
+        To agent AI, nie Konrad. Może się mylić: ważne informacje potwierdź na rozmowie.
+        Rozmowy są przechowywane maksymalnie 24 h wyłącznie w celu utrzymania kontekstu.
+      </p>
+    </section>
+  </main>
+</body>
+</html>
